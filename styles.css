@@ -117,6 +117,56 @@ h1 { font: 400 68px/70px var(--serif); letter-spacing: -.025em; margin-block: -9
 .cap p { margin-top: 6px; font-size: 14px; line-height: 22px; letter-spacing: -.015em; color: var(--sub); }
 
 /* 05 Ask once */
+/* ads that circle the headline: the words wait in the grid, the ads (one canvas over the window) do not keep to it */
+.fly { --run: 270svh; }
+.fly .run::after { content: ""; display: block; height: var(--run); } /* how far the page scrolls while the ads pass */
+.pin { position: sticky; top: 0; height: 100svh; min-height: 480px; }
+.words { height: 100%; display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.fly h2 { font-size: clamp(44px, min(4.4vw, 7.4svh), 54px); line-height: 1.0185; letter-spacing: -.025em; }
+.fly .lead { max-width: 372px; margin-top: 14px; font-size: 19px; line-height: 28px; letter-spacing: -.015em; text-align: center; text-wrap: balance; }
+/* a tag hangs on the corner of its ad. Its edge lights up with the ad, only under the mouse */
+.tags { position: absolute; left: 0; top: 0; pointer-events: none; }
+.tags p { --near: 0; position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: 6px; height: 25px; padding: 0 9px 0 8px; white-space: nowrap; visibility: hidden; transform-origin: 0 0; will-change: transform; isolation: isolate; border-radius: 8px; background: linear-gradient(rgb(255 150 114 / var(--near)) 0 0), #3a3a3e; box-shadow: 0 6px 16px -6px #000000a6, 0 0 22px -3px rgb(255 99 54 / calc(.62 * var(--near))); font-size: 12px; line-height: 18px; letter-spacing: -.01em; }
+.tags p::before { content: ""; position: absolute; z-index: -1; inset: 1px; border-radius: 7px; background: linear-gradient(#242427, #19191b); }
+.tags p::after { content: ""; order: -1; width: 5px; height: 5px; border-radius: 50%; background: #ff7a50; box-shadow: 0 0 8px 1px rgb(255 99 54 / calc(.85 * var(--near))); }
+.tags b { font-weight: 500; color: var(--text); }
+/* the canvas with the ads lies over both sections and moves with the page until the first one fills the screen */
+.sky { position: relative; } .air { position: sticky; z-index: 7; top: 0; width: 100%; pointer-events: none; } .air canvas { display: block; }
+.sheets { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.fly.plain .run::after { display: none; } .fly.plain .pin { position: static; height: auto; padding-block: var(--gap); }
+.fly.plain .words { height: auto; padding-block: 0; } .fly.plain .sheets { position: static; margin-top: 64px; width: auto; height: auto; clip-path: none; display: flex; justify-content: center; gap: 24px; } .fly.plain .sheets img { width: auto; height: 340px; }
+@media (prefers-reduced-motion: reduce), (max-height: 479px) { .fly .run::after { display: none; } .pin { position: relative; height: 780px; overflow: clip; } .air { position: absolute; left: 0; } }
+/* three of those ads land in this panel, hidden behind a field of dots. reel.js flies them in (.wait until then) and turns the dots into the ads (.down when one is done) */
+/* held on the screen while the ads are shown. The room under it is what can be scrolled in the meantime */
+.jobs.wait { padding-block: 0; } .jobs.wait::after { content: ""; display: block; height: var(--room, 170svh); overflow-anchor: none; } .wait .hold { position: sticky; top: 0; height: 100svh; display: flex; flex-direction: column; } .wait .inner { margin-block: auto; padding-block: 12px; }
+.jobs .lead2 { margin-top: 12px; } .jobs.wait .open { opacity: var(--in, 0); translate: 0 calc((1 - var(--in, 0)) * 14px); }
+.panel { --edge: #343437; position: relative; display: grid; grid-template-columns: repeat(3, 1fr); margin-top: clamp(20px, 3.4svh, 44px); border-radius: 16px; background: linear-gradient(#1d1d1f, #18181a); box-shadow: inset 0 0 0 1px var(--edge), inset 0 1px 0 #ffffff14, 0 24px 48px -24px #00000080; }
+.panel article + article { border-left: 1px solid var(--edge); }
+.bay { display: grid; place-items: center; padding: clamp(24px, 3.4svh, 34px) 0; border-bottom: 1px solid var(--edge); background: radial-gradient(#ffffff0b 1px, #0000 1.2px) 50% 50% / 16px 16px; }
+.slot { position: relative; width: clamp(150px, (100svh - 512px) * .5625, 264px); aspect-ratio: 9 / 16; background: #161617; box-shadow: inset 0 0 0 1px #2c2c2f; }
+/* marks for where the sheet goes */
+.slot::before { content: ""; position: absolute; inset: -11px; --c: #5b5b60; --m: linear-gradient(var(--c), var(--c)); transition: inset .5s cubic-bezier(.2, .8, .2, 1); background: var(--m) 0 0 / 10px 1px, var(--m) 0 0 / 1px 10px, var(--m) 100% 0 / 10px 1px, var(--m) 100% 0 / 1px 10px, var(--m) 0 100% / 10px 1px, var(--m) 0 100% / 1px 10px, var(--m) 100% 100% / 10px 1px, var(--m) 100% 100% / 1px 10px; background-repeat: no-repeat; }
+.slot.ok::before { inset: -6px; --c: #ff7a50; }
+.slot img { position: absolute; inset: 0; width: 100%; height: 100%; } .wait .slot img { opacity: 0; } .wait .slot.down img { opacity: 1; }
+/* two ads for each job. .alt shows the second one */
+.jobs:not(.wait) .slot:not(.alt) img + img, .jobs:not(.wait) .slot.alt img:first-child, .wait .slot.down img + img, .wait .slot.alt.down img:first-child { opacity: 0; } .wait .slot.alt.down img + img { opacity: 1; }
+/* approved: a check on the ad, and the marks in the corners close in on it */
+.wait .busy .part.on { opacity: 0; transition: opacity .25s; }
+.seal { position: absolute; z-index: 2; right: -13px; top: -13px; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; color: #fff; background: linear-gradient(#fb6a39, #f2531f); box-shadow: inset 0 1px 0 #ffffff42, 0 4px 12px -3px #000000a6; opacity: 0; scale: .5; transition: opacity .25s, scale .5s cubic-bezier(.3, 1.5, .5, 1); }
+.seal path, .yes path { stroke-dasharray: 13; stroke-dashoffset: 13; transition: stroke-dashoffset .35s .12s cubic-bezier(.3, .1, .2, 1); }
+.ok .seal { opacity: 1; scale: 1; } .wait .slot.ok:not(.down) .seal { opacity: 0; scale: .5; } .ok .seal path, .ok .yes path { stroke-dashoffset: 0; }
+/* the frame round the part that does the work: a quiet line. It glows only while the mouse is on its ad */
+.part { position: absolute; border: 1.5px solid #ffc7b0b3; border-radius: 6px; box-shadow: 0 0 0 1px #00000026; transition: border-color .9s cubic-bezier(.2, .6, .3, 1); }
+.part::before { content: ""; position: absolute; inset: -1.5px; border-radius: inherit; opacity: 0; box-shadow: 0 0 12px 1px #ff6336b3, inset 0 0 26px #ff6336a6, inset 0 0 6px #ffb193b3; transition: opacity .9s cubic-bezier(.2, .6, .3, 1); }
+@media (hover: hover) { .slot:hover .part { border-color: #ffb193; transition-duration: .22s; } .slot:hover .part::before { opacity: 1; transition-duration: .22s; } }
+.part b { position: absolute; left: -1px; bottom: calc(100% + 7px); display: flex; align-items: center; height: 26px; padding: 0 10px; white-space: nowrap; border-radius: 7px; background: linear-gradient(#242427, #19191b); box-shadow: inset 0 0 0 1px #ffffff29, 0 6px 14px -6px #000000b3; font: 500 12.5px/18px var(--sans); letter-spacing: -.01em; }
+.panel article { display: flex; flex-direction: column; } .job { flex: 1; display: flex; flex-direction: column; padding: 24px 32px 26px; }  .job h3 { font: 400 27px/32px var(--serif); letter-spacing: -.02em; } .job p { margin-top: 10px; font-size: 15px; line-height: 23px; letter-spacing: -.012em; color: var(--sub); text-wrap: pretty; }
+.told { display: grid; margin-bottom: 18px; } .job .told p { grid-area: 1 / 1; margin-bottom: 0; transition: opacity .35s; } .told p + p, .alt .told p:first-child { opacity: 0; } .alt .told p + p { opacity: 1; }
+.pick { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: auto; } .pick .btn { height: 34px; padding: 0 14px; font-size: 13.5px; } .wait .pick:not(.on) { pointer-events: none; }
+.yes i { display: grid; overflow: hidden; width: 0; transition: width .35s cubic-bezier(.3, .1, .2, 1); } .ok .yes i { width: 20px; }
+.ok .yes { cursor: default; color: #f2f0ea; background: linear-gradient(#303033, #2b2b2e); --rest: inset 0 1px 0 #ffffff14, 0 1px 2px #00000059; --lit: #ffb39499; } .ok .yes i { color: #ff7a50; } .ok .yes:active { transform: none; }
+.other { transition: opacity .35s, translate .4s cubic-bezier(.2, .7, .2, 1), visibility 0s; } .ok .other { opacity: 0; translate: 8px 0; visibility: hidden; transition-delay: 0s, 0s, .4s; }
+.wait [data-at] { opacity: 0; translate: 0 8px; transition: opacity .7s cubic-bezier(.3, .1, .2, 1), translate .8s cubic-bezier(.2, .7, .2, 1); } .wait .part { translate: none; scale: 1.05; transition: opacity .6s, scale .8s cubic-bezier(.2, .7, .2, 1), border-color .9s cubic-bezier(.2, .6, .3, 1); } .wait [data-at].on { opacity: 1; translate: 0 0; scale: 1; }
 .ask { padding-top: var(--gap); }
 .askq { display: flex; justify-content: center; align-items: center; gap: 12px; height: 45px; margin-top: 43px; }
 .deck { display: flex; padding-left: 1px; }
@@ -446,3 +496,13 @@ h1 { font: 400 68px/70px var(--serif); letter-spacing: -.025em; margin-block: -9
   .blocks i[style*="--up"] { box-shadow: inset 0 -1px 0 var(--ph), inset 1px 0 0 #ffffff12, inset -1px 1px 0 #0003, inset 0 10px 16px -6px #0000001f; }
 }
 @media (max-width: 359px) { .end { --n: 18; } }
+/* ads that circle the headline, on smaller screens: small ones cross above the words, one at a time comes up close underneath */
+@media (max-width: 1140px) { .fly .lead { font-size: 17px; line-height: 25px; max-width: 330px; } }
+@media (max-width: 860px) { .fly { --run: 240svh; } .words { padding: 0 20px; } .fly h2 { font-size: 50px; line-height: 54px; } .fly .lead { margin-top: 14px; } }
+@media (max-width: 640px) { .fly h2 { font-size: 38px; line-height: 42px; } }
+@media (max-width: 640px) and (prefers-reduced-motion: reduce) { .pin { height: 700px; } }
+@media (max-width: 1100px) { .job { padding: 24px 22px 26px; } .job .res { flex-direction: column; gap: 4px; } }
+@media (max-width: 860px) { .panel { grid-template-columns: 1fr; margin-top: 36px; } .panel article { display: grid; grid-template-columns: auto 1fr; align-items: stretch; } .panel article + article { border: 0; border-top: 1px solid var(--edge); }
+  .bay { padding: 26px 24px; border: 0; border-right: 1px solid var(--edge); } .slot { width: 168px; } .job { align-self: center; padding: 20px 28px; } }
+@media (max-width: 640px) { .bay { padding: 16px 17px; } .slot { width: 106px; } .slot::before { inset: -7px; } .job { padding: 14px 16px; } .job h3 { font-size: 22px; line-height: 26px; } .job p { margin-top: 6px; font-size: 13.5px; line-height: 19px; } .told { margin-bottom: 12px; } .pick { gap: 6px; } .pick .btn { height: 32px; padding: 0 11px; font-size: 13px; } .part b { display: none; } .seal { right: -11px; top: -11px; width: 22px; height: 22px; } }
+@media (max-height: 860px) and (min-width: 641px) { .part b { bottom: calc(100% + 5px); height: 22px; padding: 0 8px; font-size: 11px; border-radius: 6px; } }
