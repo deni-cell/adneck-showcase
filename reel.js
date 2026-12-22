@@ -188,12 +188,22 @@ Promise.all([...document.querySelectorAll('link[rel=stylesheet]')].map(l => l.sh
 
   /* the panel stays on the screen while the page scrolls through the room under it (--room), and that scrolling shows the ads as well. So they are always done before the panel leaves, and nothing ever holds or moves the page.
      Once all three are shown the rest of that room is taken away, out of sight below the screen: the next bit of scroll goes straight on. It is put back when somebody is above the panel again */
-  let slide = 0, linked = -1e9, cutShort = false; const anchors = CSS.supports('overflow-anchor', 'auto'); addEventListener('click', e => { if (e.target.closest?.('a[href^="#"]')) linked = performance.now(); });
+  let slide = 0, linked = -1e9, cutShort = false; addEventListener('click', e => { if (e.target.closest?.('a[href^="#"]')) linked = performance.now(); });
   function room(gone) {
     if (cutShort && gone < land - 2) { cutShort = false; jobs.style.removeProperty('--room'); hold = Math.max(1, stage.parentElement.offsetHeight - stage.offsetHeight); }
-    else if (hold > VH * .4 + 1 && anchors && gone > land + hold + VH && performance.now() - linked > 2500) { cutShort = true; hold = Math.round(VH * .4); jobs.style.setProperty('--room', hold + 'px'); } // passed: from below there is only a short stop. The browser keeps what is on the screen in its place
     else if (!cutShort && seen && gone >= land && gone < land + hold - 2 && performance.now() - linked > 2500) { cutShort = true; hold = Math.min(hold, Math.max(1, Math.ceil(gone - land) + Math.max(0, H - VH))); jobs.style.setProperty('--room', hold + 'px'); }
   }
+
+  /* left before the ads were done: the room is still there, above the screen. It goes only when the page is at rest, and the page is put back in the same frame, so nothing on the screen moves. Never during a scroll, a touch or a drag of the scroll bar */
+  let rest = 0, held = false; const root = document.documentElement;
+  function tidy() {
+    if (held || cutShort || still.matches || hold <= VH * .4 + 1 || where().gone < land + hold + VH) return;
+    const next = section.parentElement.nextElementSibling, before = next.getBoundingClientRect().top, less = Math.round(hold - VH * .4); cutShort = true; hold -= less; root.style.overflowAnchor = 'none'; jobs.style.setProperty('--room', hold + 'px');
+    scrollBy({ top: next.getBoundingClientRect().top - before, behavior: 'instant' }); requestAnimationFrame(() => requestAnimationFrame(() => root.style.removeProperty('overflow-anchor')));
+  }
+  const later = () => { clearTimeout(rest); rest = setTimeout(tidy, 260); }; addEventListener('scroll', later, { passive: true });
+  addEventListener('touchstart', () => held = true, { passive: true }); for (const t of ['touchend', 'touchcancel']) addEventListener(t, e => { held = e.touches.length > 0; later(); }, { passive: true });
+  addEventListener('mousedown', e => { if (e.clientX >= root.clientWidth) held = true; }); for (const t of ['mouseup', 'mousemove', 'wheel']) addEventListener(t, e => { if (held && !(e.buttons & 1)) { held = false; later(); } }, { passive: true });
 
   /* ---------- follow the scroll while the section is near the screen ---------- */
   let cur = null, flight = 0, raf = 0, last = 0, clock = 0, near = false;
