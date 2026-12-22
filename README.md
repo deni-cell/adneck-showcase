@@ -12,6 +12,7 @@ Run it: `node server.js`, then open http://localhost:4190
 - `?v=` after the file names in `index.html`: change it whenever you change that file, otherwise returning visitors can get an old copy for a few minutes
 - Phones: under 640 px the "Ask once" pictures are 360 px tall (`.week` in `styles.css`) and `ask.js` draws compact versions, so the tabs stay on the same screen
 - The scripts wait for all stylesheets before they measure anything. Safari needs this: it runs scripts before the Google Fonts stylesheet has arrived
+- This showcase is hidden from search engines by the `robots` tag (`noindex`) at the top of `index.html`. Remove that line on the real site.
 - `assets/`: logos, icons and line art
 - Fonts load from Google Fonts: Geist, Geist Mono, Hedvig Letters Serif
 
